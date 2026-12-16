@@ -535,6 +535,12 @@ const AccessControlForm = forwardRef((props: AccessControlFormProps, ref) => {
           </Label>
           <Form.Item<AccessControlFormData> name="users">
             <TransferInner
+              // The section panels are styled `width: 100%` by core-ui,
+              // which leaves `min-width: auto` in charge: the nowrap user
+              // rows set a large min-content floor and the right panel is
+              // pushed out of the 700px drawer. Zero the floor so both
+              // panels shrink to half; long rows ellipsize inside.
+              styles={{ section: { minWidth: 0 } }}
               dataSource={dataList}
               targetKeys={targetKeys}
               pagination={false}
@@ -574,20 +580,26 @@ const AccessControlForm = forwardRef((props: AccessControlFormProps, ref) => {
                 })
               }
               render={(item) => (
-                <div className="flex-center gap-4">
+                // Inline content (no flex wrapper) so antd's built-in
+                // `text-overflow: ellipsis` on the item text applies —
+                // a flex wrapper would hard-clip long rows instead.
+                <>
                   <UserOptionContent
                     label={item.title}
                     displayName={item.displayName}
                     description={item.description}
                   />
-                  <span className="text-tertiary">
+                  <span
+                    className="text-tertiary"
+                    style={{ marginInlineStart: 4 }}
+                  >
                     {!item.is_active
                       ? `[${intl.formatMessage({ id: 'users.status.inactive' })}]`
                       : item.is_admin
                         ? `[${intl.formatMessage({ id: 'models.table.admin' })}]`
                         : ''}
                   </span>
-                </div>
+                </>
               )}
               onSearch={onSearch}
               onChange={handleOnChange}
