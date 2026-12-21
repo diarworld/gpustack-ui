@@ -8,8 +8,10 @@
  * set mirrors the tab's old shape — a user picker and refresh — because
  * nothing here is time-ranged. The personal cards are not duplicated
  * here: the admin edits any user's limits inline in the cells, opens the
- * full user drawer from the row menu, and keeps the reset buttons out of
- * the way (regular users still have them on their own cards).
+ * full user drawer from the row menu, and forgives a monthly budget from
+ * the same menu's reset entry (regular users still have their own reset
+ * buttons on their cards, inside the floating quota; an admin press is
+ * the support action the quota deliberately bypasses).
  */
 import { PageAction } from '@/config';
 import { PaginationKey, TABLE_SORT_DIRECTIONS } from '@/config/settings';
@@ -35,9 +37,12 @@ import _ from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   USAGE_RATE_LIMITS_USERS_EXPORT,
-  USAGE_RATE_LIMITS_USERS_EXPORT_ESTIMATE
+  USAGE_RATE_LIMITS_USERS_EXPORT_ESTIMATE,
+  resetRateLimit
 } from '../../apis';
 import ExportDropdown from '../../components/export-dropdown';
+import { REJECTION_REASON_IDS } from '../../components/rate-limits-card';
+import ResetLimitModal from '../../components/reset-limit-modal';
 import UserAttributeFilters from '../../components/user-attribute-filters';
 import { UserRateLimitUsage } from '../../config/types';
 import useExportUsage from '../../services/use-export-usage';
@@ -141,6 +146,19 @@ const UsersLimitsTable: React.FC = () => {
     fetchData();
   };
 
+  // --- The monthly-budget reset --------------------------------------------
+
+  // Which row's monthly budget the reset dialog is open for, and whether
+  // its POST is in flight. The press rides the same endpoint the personal
+  // card uses, pinned to the row's user: the reason note is required (it
+  // is what the audit trail records), the floating quota does not apply
+  // to an admin press, and the counters are gone server-side afterwards —
+  // the refetch shows the row's window drained to zero.
+  const [resetTarget, setResetTarget] = useState<UserRateLimitUsage | null>(
+    null
+  );
+  const [resetLoading, setResetLoading] = useState(false);
+
   // --- The full user drawer -------------------------------------------------
 
   const [editUser, setEditUser] = useState<{
@@ -150,6 +168,10 @@ const UsersLimitsTable: React.FC = () => {
   } | null>(null);
 
   const handleSelect = async (val: string, record: UserRateLimitUsage) => {
+    if (val === 'reset') {
+      setResetTarget(record);
+      return;
+    }
     if (val !== 'edit') return;
     setEditUser({
       action: PageAction.EDIT,
@@ -187,9 +209,49 @@ const UsersLimitsTable: React.FC = () => {
     }
   };
 
+  // --- The monthly-budget reset --------------------------------------------
+
+  const handleResetOk = async (description: string) => {
+    if (!resetTarget) return;
+    setResetLoading(true);
+    try {
+      const status = await resetRateLimit({
+        kind: 'monthly',
+        description,
+        user_id: resetTarget.user_id
+      });
+      // The decision model only judges self-service presses, so a
+      // rejection is not expected here — but the phrasing stays shared
+      // with the card in case the server's gating changes.
+      if (status?.status === 'rejected') {
+        message.error(
+          intl.formatMessage({
+            id:
+              REJECTION_REASON_IDS[status.rejection_reason ?? ''] ??
+              REJECTION_REASON_IDS['']
+          })
+        );
+        return;
+      }
+      message.success(
+        intl.formatMessage({ id: 'usage.rateLimits.resetSuccess' })
+      );
+      setResetTarget(null);
+      fetchData();
+    } catch {
+      // The global request handler reported the failure; keep the dialog
+      // open so the reason note is not lost to a retry.
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
   const columns = useLimitsColumns({
     handleSelect,
     handleSaveLimit,
+    // The reset needs the live counters: the endpoint deletes Redis keys,
+    // so local mode gets no menu entry at all.
+    canReset: backend.mode === 'redis',
     // The arrows read off the param the table sorts by; an empty value
     // falls back to the backend's -monthly default (the hook owns that).
     sortBy: queryParams.sort_by
@@ -316,6 +378,18 @@ const UsersLimitsTable: React.FC = () => {
           onOk={handleEditModalOk}
         />
       )}
+      {/* The same confirmation dialog the personal card's reset button
+          opens, pinned to the row's user: the reason note is the audit
+          trail's substance, and the quota line stays out — an admin
+          press is not counted against the user's own allowance. */}
+      <ResetLimitModal
+        open={resetTarget != null}
+        confirmLoading={resetLoading}
+        showQuota={false}
+        placeholderId="usage.rateLimits.resetReasonPlaceholderAdmin"
+        onOk={handleResetOk}
+        onCancel={() => setResetTarget(null)}
+      />
     </div>
   );
 };

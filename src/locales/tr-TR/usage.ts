@@ -151,6 +151,9 @@ export default {
   'usage.rateLimits.concurrency.model': 'Model',
   'usage.rateLimits.concurrency.running': 'Çalışıyor',
   'usage.rateLimits.resetButton': 'Sıfırla',
+  'usage.rateLimits.resetMonthlyAction': 'Aylık limiti sıfırla',
+  'usage.rateLimits.resetReasonPlaceholderAdmin':
+    'Bu bütçenin sıfırlanma nedenini belirtin',
   'usage.rateLimits.resetConfirmTitle': 'Emin misiniz?',
   'usage.rateLimits.resetQuotaLeft':
     'Bu dönemde kalan sıfırlama: {count, plural, other {#}}.',

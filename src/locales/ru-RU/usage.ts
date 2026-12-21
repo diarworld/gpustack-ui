@@ -152,6 +152,9 @@ export default {
   'usage.rateLimits.concurrency.model': 'Модель',
   'usage.rateLimits.concurrency.running': 'Выполняется',
   'usage.rateLimits.resetButton': 'Сбросить',
+  'usage.rateLimits.resetMonthlyAction': 'Сбросить месячный лимит',
+  'usage.rateLimits.resetReasonPlaceholderAdmin':
+    'Укажите причину сброса месячного лимита',
   'usage.rateLimits.resetConfirmTitle': 'Вы уверены?',
   'usage.rateLimits.resetQuotaLeft':
     'Осталось {count, plural, one {# сброс} few {# сброса} many {# сбросов} other {# сброса}} в этом периоде.',

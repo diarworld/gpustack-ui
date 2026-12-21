@@ -151,6 +151,9 @@ export default {
   'usage.rateLimits.concurrency.model': 'モデル',
   'usage.rateLimits.concurrency.running': '実行中',
   'usage.rateLimits.resetButton': 'リセット',
+  'usage.rateLimits.resetMonthlyAction': '月間上限をリセット',
+  'usage.rateLimits.resetReasonPlaceholderAdmin':
+    'この予算をリセットする理由を記入してください',
   'usage.rateLimits.resetConfirmTitle': 'よろしいですか？',
   'usage.rateLimits.resetQuotaLeft':
     'この期間の残りリセット回数: {count, plural, other {# 回}}。',

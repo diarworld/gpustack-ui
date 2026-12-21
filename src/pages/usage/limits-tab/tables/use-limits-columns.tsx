@@ -28,10 +28,7 @@ export interface LimitColumnConfig {
   hintId: string;
   // The users API field the inline editor persists to.
   field:
-    | 'rpm_limit'
-    | 'tpm_limit'
-    | 'weekly_token_limit'
-    | 'monthly_token_limit';
+    'rpm_limit' | 'tpm_limit' | 'weekly_token_limit' | 'monthly_token_limit';
 }
 
 // Same identities the personal card and the backend table window map use;
@@ -81,6 +78,9 @@ interface ColumnsHookProps {
     field: LimitColumnConfig['field'],
     value: number | null
   ) => Promise<void>;
+  // Whether the row menu may offer the monthly reset: the endpoint needs
+  // the Redis counter backend, so local mode gets no entry at all.
+  canReset: boolean;
   // The sort_by param the table is sorted by; the column arrows are
   // controlled from it, so the indicator can never disagree with the
   // order the backend served. An empty value means the backend's
@@ -94,6 +94,7 @@ const DEFAULT_SORT_BY = '-monthly';
 const useLimitsColumns = ({
   handleSelect,
   handleSaveLimit,
+  canReset,
   sortBy
 }: ColumnsHookProps): ColumnsType<UserRateLimitUsage> => {
   const intl = useIntl();
@@ -194,21 +195,41 @@ const useLimitsColumns = ({
         key: 'operation',
         dataIndex: 'operation',
         width: 100,
-        render: (_: unknown, record: UserRateLimitUsage) => (
-          <DropdownButtons
-            items={[
-              {
-                label: 'common.button.edit',
-                key: 'edit',
-                icon: icons.EditOutlined
-              }
-            ]}
-            onSelect={(val: string) => handleSelect(val, record)}
-          />
-        )
+        render: (_: unknown, record: UserRateLimitUsage) => {
+          // The row menu mirrors the Users table's shape: edit stays the
+          // direct button, everything else lives under the kebab. The
+          // reset only rows with an effective monthly budget — the
+          // endpoint refuses a user without such a window.
+          const canResetRow =
+            canReset &&
+            record.windows.some(
+              (w) => w.kind === 'token_calendar' && w.period === 'each_month'
+            );
+          return (
+            <DropdownButtons
+              items={[
+                {
+                  label: 'common.button.edit',
+                  key: 'edit',
+                  icon: icons.EditOutlined
+                },
+                ...(canResetRow
+                  ? [
+                      {
+                        label: 'usage.rateLimits.resetMonthlyAction',
+                        key: 'reset',
+                        icon: icons.RetweetOutlined
+                      }
+                    ]
+                  : [])
+              ]}
+              onSelect={(val: string) => handleSelect(val, record)}
+            />
+          );
+        }
       }
     ];
-  }, [intl, handleSelect, handleSaveLimit, sortBy]);
+  }, [intl, handleSelect, handleSaveLimit, canReset, sortBy]);
 };
 
 export default useLimitsColumns;

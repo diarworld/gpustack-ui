@@ -151,6 +151,8 @@ export default {
   'usage.rateLimits.concurrency.model': '模型',
   'usage.rateLimits.concurrency.running': '运行中',
   'usage.rateLimits.resetButton': '重置',
+  'usage.rateLimits.resetMonthlyAction': '重置月度限额',
+  'usage.rateLimits.resetReasonPlaceholderAdmin': '请说明重置该预算的原因',
   'usage.rateLimits.resetConfirmTitle': '确定吗？',
   'usage.rateLimits.resetQuotaLeft':
     '本周期剩余重置次数：{count, plural, other {#}} 次。',

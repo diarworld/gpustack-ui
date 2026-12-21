@@ -17,7 +17,22 @@ const ResetLimitModal: React.FC<{
   confirmLoading: boolean;
   onOk: (description: string) => void;
   onCancel: () => void;
-}> = ({ open, status, confirmLoading, onOk, onCancel }) => {
+  // An admin pressing on someone's behalf bypasses the floating quota, so
+  // the self-service line about presses left would only mislead; the
+  // admin surfaces pass false to drop it.
+  showQuota?: boolean;
+  // The reason note's placeholder. The self-service default asks what the
+  // requester is working on; an admin reset records its own reason.
+  placeholderId?: string;
+}> = ({
+  open,
+  status,
+  confirmLoading,
+  onOk,
+  onCancel,
+  showQuota = true,
+  placeholderId = 'usage.rateLimits.resetReasonPlaceholder'
+}) => {
   const intl = useIntl();
   const [reason, setReason] = useState('');
   // The note is the audit trail's substance: whitespace only is no note.
@@ -39,20 +54,20 @@ const ResetLimitModal: React.FC<{
       destroyOnHidden
       width={440}
     >
-      <div style={{ marginBottom: 12 }}>
-        {intl.formatMessage(
-          { id: 'usage.rateLimits.resetQuotaLeft' },
-          { count: status?.available ?? 0 }
-        )}
-      </div>
+      {showQuota && (
+        <div style={{ marginBottom: 12 }}>
+          {intl.formatMessage(
+            { id: 'usage.rateLimits.resetQuotaLeft' },
+            { count: status?.available ?? 0 }
+          )}
+        </div>
+      )}
       <Input.TextArea
         autoFocus
         rows={3}
         maxLength={500}
         value={reason}
-        placeholder={intl.formatMessage({
-          id: 'usage.rateLimits.resetReasonPlaceholder'
-        })}
+        placeholder={intl.formatMessage({ id: placeholderId })}
         onChange={(e) => setReason(e.target.value)}
       />
     </Modal>

@@ -151,6 +151,9 @@ export default {
   'usage.rateLimits.concurrency.model': 'Model',
   'usage.rateLimits.concurrency.running': 'Running',
   'usage.rateLimits.resetButton': 'Reset',
+  'usage.rateLimits.resetMonthlyAction': 'Reset monthly limit',
+  'usage.rateLimits.resetReasonPlaceholderAdmin':
+    'State the reason for resetting this budget',
   'usage.rateLimits.resetConfirmTitle': 'Are you sure?',
   'usage.rateLimits.resetQuotaLeft':
     '{count, plural, one {# reset left} other {# resets left}} in this period.',
